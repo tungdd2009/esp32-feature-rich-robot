@@ -32,7 +32,7 @@ void loop() {
     digitalWrite(redPin, LOW);
   }else if (distance > 0){
     digitalWrite(greenPin, LOW);
-    digitalWrite(redPin, HIH);
+    digitalWrite(redPin, HIGH);
   }
   delay(100);
 }

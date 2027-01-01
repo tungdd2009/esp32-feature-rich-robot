@@ -1,41 +1,56 @@
 #include <Arduino.h>
-#include <SparkFun_TB6612.h>
-// My Motor Demo
 
-#define AIN1 4
-#define AIN2 5
-#define PWMA 6
+// My MS90S Servo Demo
 
-#define BIN1 10
-#define BIN2 11
-#define PWMB 12
+const int servoPin = 17;
 
-#define STBY 15
-
-const int offsetA = 1;
-const int offsetB = 1;
-
-Motor motor1(AIN1, AIN2, PWMA, offsetA, STBY);
-Motor motor2(BIN1, BIN2, PWMB, offsetB, STBY);
-int speed = 255;
+float angle_to_ms(float angle){
+    return 1.55 - angle/90*0.95;
+}
+int ms_to_pwm(float ms){
+    return ms / 20 * 16384;
+}
+int angle_to_pwm(int angle){
+    return ms_to_pwm(angle_to_ms(angle));
+}
 void setup(){
-
+    analogWrite(servoPin, 0); // init pwm for that pin
+    analogWriteResolution(servoPin, 14);
+    analogWriteFrequency(servoPin, 50);
+    analogWrite(servoPin, angle_to_pwm(0));
+    delay(2000);
 }
 
+void moveSlowly(int start, int end){
+    if (start < end){
+        for (int i = start+1; i <= end; i++){
+            analogWrite(servoPin, angle_to_pwm(i));
+            delay(10);
+        }
+    }else{
+        for (int i = start-1; i >= end; i--){
+            analogWrite(servoPin, angle_to_pwm(i));
+            delay(10);
+        }
+    }
+}
 void loop(){
-
-    motor1.drive(255, 1000);
-    delay(100);
-    motor1.brake();
-
-    forward(motor1, motor2);
-    back(motor1, motor2, speed);
-    left(motor1, motor2, speed);
-    right(motor1, motor2, speed);
-
-    motor1.drive(255, 1000);
-    motor2.drive(255, 1000);
-    motor1.drive(-255, 1000);
-    motor2.drive(-255, 1000);
-    brake(motor1, motor2);
+    analogWrite(servoPin, angle_to_pwm(0));
+    delay(2000);
+    analogWrite(servoPin, angle_to_pwm(90));
+    delay(2000);
+    analogWrite(servoPin, angle_to_pwm(0));
+    delay(2000);
+    analogWrite(servoPin, angle_to_pwm(-90));
+    delay(2000);
+    analogWrite(servoPin, angle_to_pwm(0));
+    delay(2000);
+    moveSlowly(0, 90);
+    delay(2000);
+    moveSlowly(90, 0);
+    delay(2000);
+    moveSlowly(0, -90);
+    delay(2000);
+    moveSlowly(-90, 0);
+    delay(2000);
 }
